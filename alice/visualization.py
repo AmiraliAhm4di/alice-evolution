@@ -1,7 +1,7 @@
 import pygame
 import sys 
 
-from simulation import WORLD_HEIGHT, WORLD_WIDTH, particles, PARTICLE_RADIUS, PARTICLE_COUNT
+from simulation import WORLD_HEIGHT, WORLD_WIDTH, particles, PARTICLE_RADIUS, PARTICLE_COUNT, simulation_step
 from particles import Particle, ParticleType, ParticleState
 
 
@@ -22,8 +22,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    for p in particles:
-        p.brownian_move(1 / 60)
+    simulation_step(particles, WORLD_WIDTH, WORLD_HEIGHT, PARTICLE_RADIUS)
     screen.fill((20, 30, 45))
     for p in particles:
         if p.kind == ParticleType.A:

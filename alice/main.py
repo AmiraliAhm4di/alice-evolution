@@ -1,12 +1,25 @@
 import random
-from alice.particles import Particle
-from alice.particles import ParticleState
-from alice.particles import ParticleType
-from alice.particles import distance
-from alice.particles import overlap
-from alice.simulation import WORLD_HEIGHT, WORLD_WIDTH, PARTICLE_RADIUS
+from particles import Particle
+from particles import ParticleState
+from particles import ParticleType
+from particles import distance
+from particles import overlap
+from simulation import WORLD_HEIGHT, WORLD_WIDTH, PARTICLE_RADIUS, simulation_step, initializing_particles
 
-alpha = Particle(1, ParticleType.A, ParticleState.NORMAL, 0, 0)
-gamma = Particle(2, ParticleType.B, ParticleState.NORMAL, 3, 4)
+particles = initializing_particles(20, 1, 1, 0, 0)
 
-print(overlap(alpha, gamma, PARTICLE_RADIUS))
+particles[0].x = 400
+particles[0].y = 300
+particles[1].x = 403
+particles[1].y = 300
+
+simulation_step(
+    particles,
+    WORLD_WIDTH,
+    WORLD_HEIGHT,
+    PARTICLE_RADIUS
+)
+
+distance = ((particles[0].x - particles[1].x)**2 + (particles[0].y - particles[1].y)**2)**0.5
+
+print(distance)
