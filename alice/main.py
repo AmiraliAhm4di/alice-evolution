@@ -5,21 +5,26 @@ from particles import ParticleType
 from particles import distance
 from particles import overlap
 from simulation import WORLD_HEIGHT, WORLD_WIDTH, PARTICLE_RADIUS, simulation_step, initializing_particles
+from simulation import CONTACT_DISTANCE, can_form_bond, can_form_broader_bond, try_form_bond
 
 particles = initializing_particles(20, 1, 1, 0, 0)
+a, b = particles
 
-particles[0].x = 400
-particles[0].y = 300
-particles[1].x = 403
-particles[1].y = 300
+a.x, a.y = 400, 300
+b.x, b.y = 410.5, 300
 
-simulation_step(
-    particles,
-    WORLD_WIDTH,
-    WORLD_HEIGHT,
-    PARTICLE_RADIUS
-)
+bonds = set()
 
-distance = ((particles[0].x - particles[1].x)**2 + (particles[0].y - particles[1].y)**2)**0.5
+assert not try_form_bond(a, b, bonds, draw=0.5)
+assert bonds == set()
 
-print(distance)
+assert try_form_bond(a, b, bonds, draw=0.0001)
+assert bonds == {(0, 1)}
+
+bonds = set()
+b.x = 411.5
+
+assert not try_form_bond(a, b, bonds, draw=0.0001)
+assert bonds == set()
+
+print("All tests passed")
