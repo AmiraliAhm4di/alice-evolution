@@ -31,11 +31,11 @@ class Particle:
         self.x += dx
         self.y += dy
 
-    def brownian_move(self, dt, diffusion=20.0):
+    def brownian_move(self, dt, diffusion=20.0, rng=random):
         displacement = math.sqrt(2 * diffusion * dt)
         self.move(
-            random.gauss(0, displacement),
-            random.gauss(0, displacement)
+            rng.gauss(0, displacement),
+            rng.gauss(0, displacement)
         )
 
 
@@ -52,7 +52,7 @@ def overlap(p1, p2, radius):
     else:
         return False
 
-def correcting(p1, p2, radius):
+def correcting(p1, p2, radius, rng=random):
     dx = p2.x - p1.x
     dy = p2.y - p1.y
     d = math.hypot(dx, dy)
@@ -64,9 +64,8 @@ def correcting(p1, p2, radius):
         nx = dx / d
         ny = dy / d
     else:
-        angle = random.uniform(0, 2 * math.pi)
-        nx = math.cos(angle)
-        ny = math.sin(angle)
+        nx = 1.0 if p1.id < p2.id else -1.0
+        ny = 0.0
 
     correction = (2 * radius - d) / 2
 
