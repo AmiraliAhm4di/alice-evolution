@@ -1,25 +1,29 @@
 
 from unittest.mock import Mock
-from simulation import initializing_particles, break_bonds
+from simulation import initializing_particles, break_bonds, distance
+from particles import Particle, ParticleState, ParticleType
+from simulation import get_phase
+from simulation import can_form_temporary_bond
 
-particles = initializing_particles(50, 1, 1, 0, 0)
-a, b = particles
+import random
+from simulation import form_temporary_bonds
 
-a.x, a.y = 20, 20
-b.x, b.y = 30.5, 20
+a = Particle(0, ParticleType.A, ParticleState.NORMAL, 20, 20)
+b = Particle(1, ParticleType.B, ParticleState.NORMAL, 30.5, 20)
+c = Particle(2, ParticleType.A, ParticleState.NORMAL, 20, 31.5)
+d = Particle(3, ParticleType.B, ParticleState.NORMAL, 30.5, 31.5)
 
+particles = [a, b, c, d]
 bonds = {(0, 1)}
-events = []
 
-rng = Mock()
-rng.random.return_value = 0.00001
+for phase in ["capture", "release"]:
+    temporary_bonds = set()
+    rng = random.Random(50)
 
-break_bonds(bonds, rng, particles, events, 1)
+    for _ in range(100):
+        form_temporary_bonds(
+            particles, bonds, temporary_bonds,
+            set(), phase, rng
+        )
 
-assert bonds == set()
-assert len(events) == 1
-assert events[0]["event"] == "bond_broken"
-assert rng.random.call_count == 1
-
-print(events[0])
-print("Breakage logging: Passed")
+    print(phase, sorted(temporary_bonds))

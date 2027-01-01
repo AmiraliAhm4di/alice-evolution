@@ -9,7 +9,7 @@ from simulation import (
 SCALE = 10
 
 
-def draw_frame(screen, particles, bonds):
+def draw_frame(screen, particles, bonds, temporary_bonds=()):
     screen.fill((20, 30, 45))
     for p in particles:
         if p.kind == ParticleType.A:
@@ -41,6 +41,21 @@ def draw_frame(screen, particles, bonds):
             3
         )
 
+    for a_id, b_id in sorted(temporary_bonds):
+        a = by_id[a_id]
+        b = by_id[b_id]
+        start = pygame.Vector2(a.x, a.y) * SCALE
+        end = pygame.Vector2(b.x, b.y) * SCALE
+
+        for i in range(0, 20, 2):
+            pygame.draw.line(
+                screen,
+                (95, 225, 240),
+                start.lerp(end, i / 20),
+                start.lerp(end, (i + 1) / 20),
+                3
+            )
+
     pygame.display.flip()
 
 
@@ -51,15 +66,15 @@ def run(seed=DEFAULT_SEED, steps=EXPERIMENT_STEPS):
         pygame.display.set_caption("Alice 0.1.0")
         clock = pygame.time.Clock()
 
-        def show_frame(particles, bonds):
-            draw_frame(screen, particles, bonds)
+        def show_frame(particles, bonds, temporary_bonds):
+            draw_frame(screen, particles, bonds, temporary_bonds)
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return False
             clock.tick(60)
             return True
 
-        result = experiment(seed, steps, on_frame=show_frame)
+        result = experiment(seed, steps, on_frame=show_frame, show_temporary=True)
         save_experiment(result)
         return result
     finally:
